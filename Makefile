@@ -55,4 +55,59 @@ install: app
 clean-app:
 	rm -rf $(APP_DIR)
 
-.PHONY: metallib app install clean-app
+# --- iOS Targets ---
+
+# Generate Xcode project from project.yml (requires xcodegen: brew install xcodegen)
+xcodeproj:
+	xcodegen generate
+	@echo "Xcode project generated: JuliaSet.xcodeproj"
+	@echo "Open with: open JuliaSet.xcodeproj"
+
+# Build iOS app for device (requires Xcode project + signing)
+ios-build: xcodeproj
+	xcodebuild build \
+		-project JuliaSet.xcodeproj \
+		-scheme JuliaPhone \
+		-destination 'generic/platform=iOS' \
+		-configuration Release \
+		CODE_SIGN_STYLE=Automatic
+
+# Archive iOS app for TestFlight distribution
+ios-archive: xcodeproj
+	xcodebuild archive \
+		-project JuliaSet.xcodeproj \
+		-scheme JuliaPhone \
+		-destination 'generic/platform=iOS' \
+		-archivePath .build/JuliaPhone.xcarchive \
+		CODE_SIGN_STYLE=Automatic
+	@echo "Archive created at: .build/JuliaPhone.xcarchive"
+	@echo ""
+	@echo "To upload to TestFlight, run:"
+	@echo "  make ios-upload"
+
+# Export IPA from archive
+ios-export: ios-archive
+	xcodebuild -exportArchive \
+		-archivePath .build/JuliaPhone.xcarchive \
+		-exportPath .build/JuliaPhone-export \
+		-exportOptionsPlist ExportOptions.plist
+	@echo "IPA exported to: .build/JuliaPhone-export/"
+
+# Upload to App Store Connect / TestFlight (requires xcrun altool or Transporter)
+ios-upload:
+	@if [ ! -d ".build/JuliaPhone.xcarchive" ]; then \
+		echo "No archive found. Run 'make ios-archive' first."; \
+		exit 1; \
+	fi
+	@echo "Upload options:"
+	@echo "  1. Open archive in Xcode Organizer (recommended):"
+	@echo "     open .build/JuliaPhone.xcarchive"
+	@echo ""
+	@echo "  2. Use Xcode's 'Distribute App' workflow from Organizer"
+	@echo "     (Xcode > Window > Organizer > select archive > Distribute App > TestFlight)"
+
+clean-ios:
+	rm -rf .build/JuliaPhone.xcarchive .build/JuliaPhone-export
+	rm -rf JuliaSet.xcodeproj
+
+.PHONY: metallib app install clean-app xcodeproj ios-build ios-archive ios-export ios-upload clean-ios

@@ -10,7 +10,8 @@ let package = Package(
         .iOS(.v17),
     ],
     products: [
-        .executable(name: "CameraDemo", targets: ["CameraDemo"])
+        .executable(name: "CameraDemo", targets: ["CameraDemo"]),
+        .executable(name: "JuliaPhone", targets: ["JuliaPhone"]),
     ],
     dependencies: [
         // No external dependencies
@@ -45,6 +46,20 @@ let package = Package(
                 .linkedFramework("SwiftUI"),
                 .linkedFramework("Cocoa", .when(platforms: [.macOS])),
                 .linkedFramework("UIKit", .when(platforms: [.iOS])),
+            ]
+        ),
+        .executableTarget(
+            name: "JuliaPhone",
+            dependencies: ["JuliaKit"],
+            path: "Sources/JuliaPhone",
+            exclude: ["Info.plist"],
+            swiftSettings: [
+                .define("ENABLE_AVFOUNDATION")
+            ],
+            linkerSettings: [
+                .linkedFramework("SwiftUI"),
+                .linkedFramework("UIKit", .when(platforms: [.iOS])),
+                .linkedFramework("AVKit"),
             ]
         ),
         .testTarget(

@@ -20,6 +20,7 @@ enum BundleResources {
     let candidateBundles = Bundle.allBundles.filter { bundle in
       bundle.bundlePath.hasSuffix("JuliaKit_JuliaKit.bundle") ||
       bundle.bundlePath.hasSuffix("CameraDemo_JuliaKit.bundle") ||
+      bundle.bundlePath.hasSuffix("JuliaPhone_JuliaKit.bundle") ||
       bundle.bundlePath.contains("JuliaKit")
     }
 
@@ -80,12 +81,15 @@ enum BundleResources {
       ".build/x86_64-apple-macosx/release",
     ]
 
+    let bundleNames = ["CameraDemo_JuliaKit.bundle", "JuliaPhone_JuliaKit.bundle"]
     for searchPath in searchPaths {
-      let bundlePath = "\(searchPath)/CameraDemo_JuliaKit.bundle"
-      if let bundle = Bundle(path: bundlePath),
-         bundle.url(forResource: "JuliaWarp.ci", withExtension: "metallib") != nil {
-        print("✅ BundleResources: Found bundle via filesystem search: \(bundlePath)")
-        return bundle
+      for bundleName in bundleNames {
+        let bundlePath = "\(searchPath)/\(bundleName)"
+        if let bundle = Bundle(path: bundlePath),
+           bundle.url(forResource: "JuliaWarp.ci", withExtension: "metallib") != nil {
+          print("✅ BundleResources: Found bundle via filesystem search: \(bundlePath)")
+          return bundle
+        }
       }
     }
 
